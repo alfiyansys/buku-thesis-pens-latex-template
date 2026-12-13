@@ -562,9 +562,21 @@
 % approval sheet is printed separately and is not part of this template.
 % ---------------------------------------------------------------------------
 \newcommand{\pens@signrow}[3]{%
-  \makebox[47.6mm][l]{#1} & : & \underline{#2} & (\hfill) \\
+  \makebox[47.6mm][l]{#1} & : & \underline{\pens@signname{#2}} & (\hfill) \\
      &   & NIP. #3 & \\ \noalign{\vskip 4.6mm}}
 \newlength{\pens@approvaltop}\setlength{\pens@approvaltop}{-9.2mm}
+% The name column is 50 mm and grows to the longest name; the signature column
+% shrinks to make room, down to 25 mm. A name wider than 80 mm is scaled down so
+% the signature column stays on the page.
+\newlength{\pens@namewd}\newlength{\pens@signwd}
+\newcommand{\pens@signname}[1]{%
+  \settowidth{\@tempdima}{#1}%
+  \ifdim\@tempdima>\dimexpr\pens@namewd-2mm\relax
+    \resizebox{\dimexpr\pens@namewd-2mm\relax}{!}{#1}%
+  \else#1\fi}
+\newcommand{\pens@fitname}[1]{%
+  \settowidth{\@tempdima}{#1}%
+  \ifdim\@tempdima>\pens@namewd \global\pens@namewd=\@tempdima\fi}
 \newcommand{\halamanpengesahan}{%
   \pens@clearrecto
   \pens@tocentrynopage{HALAMAN PENGESAHAN}%
@@ -591,7 +603,15 @@
     {\bfseries Disetujui oleh:\par}
     \vspace{2\baselineskip}
     {\raggedright\renewcommand{\arraystretch}{1}\setlength{\tabcolsep}{6pt}%
-     \begin{tabular}{@{}l@{}p{5mm}@{}p{50mm}@{}p{37.6mm}@{}}
+     \global\pens@namewd=48mm
+     \pens@fitname{\pens@utama}%
+     \ifx\pens@pendamping\@empty\else\pens@fitname{\pens@pendamping}\fi
+     {\renewcommand{\pens@signrow}[3]{\pens@fitname{##2}}\pens@pengujilist}%
+     \global\advance\pens@namewd by 2mm
+     \ifdim\pens@namewd>82mm \global\pens@namewd=82mm \fi
+     \setlength{\pens@signwd}{\dimexpr87.6mm-\pens@namewd\relax}%
+     \ifdim\pens@signwd<25mm \setlength{\pens@signwd}{25mm}\fi
+     \begin{tabular}{@{}l@{}p{5mm}@{}p{\pens@namewd}@{}p{\pens@signwd}@{}}
        \pens@signrow{Pembimbing Utama}{\pens@utama}{\pens@utamanip}
        \ifx\pens@pendamping\@empty\else
          \pens@signrow{Pembimbing Pendamping}{\pens@pendamping}{\pens@pendampingnip}
